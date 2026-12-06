@@ -24,3 +24,8 @@ build/
 
 # Logs
 *.log
+
+# MedGuard runtime data
+backend/data/app.db
+backend/storage/
+backend/data/test_images/
