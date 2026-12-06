@@ -29,3 +29,4 @@ build/
 backend/data/app.db
 backend/storage/
 backend/data/test_images/
+.DS_Store
