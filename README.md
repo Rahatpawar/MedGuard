@@ -1,45 +1,238 @@
-# MedGuard – Adversarial Attacks in the Medical Domain (MCA capstone prototype)
+# MedGuard – AI-Based Medical Image Security
 
-Academic research prototype. **Not a diagnostic system.** Screening scores are experimental heuristics, not proof of attack.
+**An academic research prototype for medical image screening, purification, adversarial attack detection, and model robustness evaluation.**
 
-## Structure
-```
-medguard/
-├─ backend/   main.py (FastAPI routes + 5-layer pipeline) · screening.py · purification.py · model.py · robustness.py · db.py
-│             requirements.txt · make_demo_images.py · data/test_images/ (your dataset) · data/app.db + storage/ (auto-created)
-└─ frontend/  package.json · vite/tailwind/ts configs · src/{App,pages,ui,api}.tsx|ts
-```
+MedGuard explores how image-processing and machine-learning techniques can help identify suspicious image patterns and evaluate the robustness of image classification systems.
 
-## Run locally (Python 3.10+, Node 18+)
-```bash
-# Terminal 1 – backend
-cd backend && python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn main:app --port 8000
-# Terminal 2 – frontend
-cd frontend && npm install && npm run dev      # open http://localhost:5173
-```
-The first prediction downloads ResNet-18 ImageNet weights (~45 MB) via torchvision and caches them. If you are offline, prediction shows "weights unavailable" instead of inventing output.
+> **Disclaimer:** MedGuard is an experimental academic prototype, not a medical diagnostic system. Screening scores are heuristic indicators and do not prove that an image has been attacked.
 
-## What is real vs. not
-| Component | Status |
+## Key Features
+
+- **Image Screening:** Analyze noise, median outliers, high-frequency components, and channel inconsistencies.
+- **Image Purification:** Apply Gaussian, median, and bilateral filtering, along with resizing and normalization.
+- **AI Prediction:** Use ResNet-18 pretrained on ImageNet for demonstration classification.
+- **Adversarial Robustness:** Evaluate model behavior under image perturbations, including FGSM.
+- **Defense Pipeline:** Run multiple screening, purification, prediction, and evaluation stages.
+- **Analytics and History:** Store and review experiment records using SQLite.
+- **Performance Metrics:** Examine PSNR, SSIM, noise, sharpness, and prediction stability.
+
+## Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Screening (Immerkaer noise σ, median-outlier fraction, FFT high-frequency ratio, channel inconsistency; weighted 0–100) | Real, deterministic, uncalibrated thresholds |
-| Purification: Gaussian, median, bilateral, resize+normalise; PSNR/SSIM/noise/sharpness | Real (OpenCV, scikit-image) |
-| Prediction | Real **ImageNet** ResNet-18 — a demo model, not medical; labels are not diagnoses |
-| Robustness: salt&pepper, Gaussian noise, brightness, contrast, blur, FGSM, purified re-test | Real, runs on your test folder |
-| Guardrails, SQLite logging, analytics | Real; all charts derive from saved data |
-| Clinical accuracy / benchmark numbers | **Not provided** (nothing fabricated) |
+| Frontend | React, TypeScript, Vite |
+| Styling | Tailwind CSS |
+| Backend | Python, FastAPI |
+| AI/ML | PyTorch, Torchvision, ResNet-18 |
+| Image Processing | OpenCV, scikit-image |
+| Database | SQLite |
+| API Documentation | FastAPI / Swagger UI |
+| Version Control | Git, GitHub |
 
-## Sample dataset
-Place 20–50 images (PNG/JPG) in `backend/data/test_images/`. Use only datasets you are authorised to use (e.g. a public chest X-ray set from Kaggle or MedMNIST exported to PNG). Quick smoke test with synthetic, non-medical images: `python make_demo_images.py`.
-Optional `labels.csv` (`filename,label`): labels must be in the model's own ImageNet label space for "accuracy" to be computed; without it the app reports *prediction agreement with the clean input* (stability) and labels it as such.
+## System Architecture
 
-## Sample testing workflow
-1. **Screening** → upload a clean image (expect low score), then the same image with added noise (expect higher score and flagged signals).
-2. **Purification** → run median/Gaussian/bilateral; compare, check PSNR/SSIM, download the result.
-3. **Defense pipeline** → run all 5 layers; inspect layer status, original vs purified predictions, guardrail warnings.
-4. **Robustness** → run the evaluation (try FGSM ε = 0.005, 0.01, 0.03).
-5. **Analytics / Comparison / History** → review charts, view or delete records, clear history (asks for confirmation).
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[FastAPI Backend]
+    C --> D[Image Screening]
+    D --> E[Image Purification]
+    E --> F[ResNet-18 Prediction]
+    F --> G[Robustness Evaluation]
+    G --> H[Results and Analytics]
+    C --> I[SQLite Database]
+    C --> J[Image Storage]
+    H --> B
+```
 
-API docs: http://localhost:8000/docs
+## Project Structure
+
+```text
+MedGuard/
+├── backend/
+│   ├── main.py
+│   ├── screening.py
+│   ├── purification.py
+│   ├── model.py
+│   ├── robustness.py
+│   ├── db.py
+│   ├── requirements.txt
+│   └── make_demo_images.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── api.ts
+│   │   ├── pages.tsx
+│   │   ├── ui.tsx
+│   │   └── index.css
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── .gitignore
+└── README.md
+```
+
+Runtime databases, generated images, and test datasets are kept out of version control.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10+
+- Node.js 18+
+- npm
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Rahatpawar/MedGuard.git
+cd MedGuard
+```
+
+### 2. Setup Backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+```
+
+For Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start backend:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+Backend API:
+
+http://localhost:8000
+
+API documentation:
+
+http://localhost:8000/docs
+
+### 3. Setup Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the frontend URL displayed by Vite, normally:
+
+http://localhost:5173
+
+## AI/ML Models and Techniques
+
+### ResNet-18
+
+MedGuard uses a pretrained ResNet-18 ImageNet model for demonstration image classification.
+
+The model is not trained or validated as a medical diagnostic classifier.
+
+### Image Screening
+
+The screening module examines:
+
+- Image noise estimation
+- Median outlier fraction
+- FFT high-frequency ratio
+- Channel inconsistency
+
+These signals are combined into a heuristic screening score.
+
+### Image Purification
+
+Available image-processing techniques include:
+
+- Gaussian filtering
+- Median filtering
+- Bilateral filtering
+- Image resizing and normalization
+
+### Adversarial Robustness Testing
+
+The robustness module supports experiments involving:
+
+- Salt-and-pepper noise
+- Gaussian noise
+- Brightness changes
+- Contrast changes
+- Blur
+- Fast Gradient Sign Method (FGSM)
+
+## Evaluation Metrics
+
+| Metric | Purpose |
+|---|---|
+| PSNR | Image reconstruction quality |
+| SSIM | Structural similarity |
+| Noise estimation | Noise analysis |
+| Sharpness | Image detail comparison |
+| Prediction stability | Compare predictions before and after perturbations |
+
+No clinical accuracy or benchmark performance is claimed without a validated medical dataset and experimental results.
+
+## Dataset
+
+Place authorized PNG/JPG test images in:
+
+```text
+backend/data/test_images/
+```
+
+Generate synthetic demo images using:
+
+```bash
+cd backend
+python make_demo_images.py
+```
+
+Use only datasets that you have permission to use and redistribute. Do not upload identifiable patient images or private medical records.
+
+## Current Limitations
+
+- Screening thresholds are experimental and uncalibrated.
+- ResNet-18 uses ImageNet weights, not a validated medical imaging model.
+- No clinical diagnostic accuracy is established.
+- Results depend on the input data and model configuration.
+- Further validation is required before any real-world medical application.
+
+## Future Scope
+
+- Evaluate medical-domain-specific models.
+- Calibrate screening thresholds using authorized datasets.
+- Expand adversarial attack detection techniques.
+- Improve purification and defense strategies.
+- Add comprehensive automated testing.
+- Conduct reproducible performance benchmarking.
+- Improve deployment and monitoring.
+
+## Author
+
+**Rahat Pawar**
+
+GitHub: https://github.com/Rahatpawar
+
+Project: MedGuard – MCA Academic Capstone
+
+---
+
+*MedGuard is developed for academic research, experimentation, and educational purposes only.*
